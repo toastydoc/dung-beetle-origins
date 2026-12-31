@@ -23,4 +23,7 @@ async function open(query, { block = false, human = true } = {}) {
 { const s = await open('', { block: true }); await s.p.click('#play'); await s.p.waitForTimeout(500); ok(await s.p.evaluate(() => game.mode === 'play') && !s.hits.length && !s.errs.length, 'plays normally with the counter blocked'); await s.c.close(); }
 for (const [q, o, w] of [['?test=1', {}, 'test runs'], ['?tier=3', {}, 'tier starts'], ['', { human: false }, 'automated browsers']]) { const s = await open(q, o); ok(!s.hits.length && !s.script, w + ' are not counted'); await s.c.close(); }
 { const s = await open('?stats=log'); ok(!s.hits.length && !s.script, 'stats=log sends nothing'); await s.c.close(); }
+{ const s = await open('#toggle-goatcounter'), { p } = s; let popups = 0; p.on('dialog', (d) => { popups++; d.dismiss(); }); const load = async (h) => { await p.goto('about:blank'); await p.goto(SITE + h); await p.waitForFunction(() => window.ready, null, { timeout: 60000 }); await p.waitForTimeout(800); };
+  ok(!s.hits.length && !s.script && !(await p.evaluate(() => location.hash)), 'the old opt-out link leaves you out'); await load('#toggle-goatcounter'); ok(!s.hits.length, 'opening it twice does not put you back'); await load(''); ok(!s.hits.length, 'and it is remembered');
+  await load('#count-me'); ok(s.names().join() === 'visit,ready', 'count-me puts you back'); await load('#dont-count-me'); ok(s.hits.length === 2, 'dont-count-me leaves you out'); ok(!popups && !s.errs.length, 'no popups'); await s.c.close(); }
 await b.close();

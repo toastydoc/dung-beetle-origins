@@ -72,7 +72,8 @@ It is `src/exploded.ts`. The counts are `Game.pieces`, which goes down when some
 The published site counts plays anonymously with [GoatCounter](https://www.goatcounter.com): visits, which places each mode reaches, finished runs and
 roughly how long they took, and errors by browser. No cookies, no ids. Players can switch it off on the pause screen. It is all in `src/stats.ts`, which
 only counts on the host named there, and never for `?test`, `?tier=` or automated browsers. A copy hosted elsewhere sends nothing until `HOST` and `COUNTER`
-are changed. Add `?stats=log` to print what would be sent without sending it. `node tools/stats.mjs` checks all of this against `dist/`.
+are changed. To leave your own browser out, open the site once with
+`#dont-count-me` on the end of the address; `#count-me` puts it back. Add `?stats=log` to print what would be sent without sending it. `node tools/stats.mjs` checks all of this against `dist/`.
 
 ## Powerups
 
