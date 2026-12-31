@@ -1,0 +1,18 @@
+import { clamp } from './util';
+/** Keyboard, mouse, gamepad and touch merged into one state. */
+export class Input {
+  x = 0; y = 0; camX = 0; camY = 0; private keys = new Set<string>(); private pressed = new Set<string>(); private pad: boolean[] = []; private mx = 0; private my = 0; private touchMove: { id: number; x: number; y: number } | null = null; private tv = { x: 0, y: 0 }; private touchCam: { id: number; x: number; y: number } | null = null; usedTouch = false; padA = false; /** one step through a menu: -1 back, 1 on */ padMove = 0; onAny: () => void = () => {};
+  constructor(el: HTMLElement) {
+    addEventListener('keydown', (e) => { if ((e.target as HTMLElement).tagName === 'INPUT' || (e.target as HTMLElement).tagName === 'SELECT') return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && (e.target as HTMLElement).tagName !== 'BUTTON') e.preventDefault(); if (!e.repeat) this.pressed.add(e.code); this.keys.add(e.code); this.onAny(); });
+    addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear());
+    let drag = false; el.addEventListener('pointerdown', (e) => { this.onAny(); if (e.pointerType === 'touch') { this.usedTouch = true; if (e.clientX < innerWidth * 0.5 && !this.touchMove) this.touchMove = { id: e.pointerId, x: e.clientX, y: e.clientY }; else this.touchCam = { id: e.pointerId, x: e.clientX, y: e.clientY }; } else { drag = true; } el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') { if (this.touchMove?.id === e.pointerId) { this.tv.x = clamp((e.clientX - this.touchMove.x) / 60, -1, 1); this.tv.y = clamp((e.clientY - this.touchMove.y) / 60, -1, 1); } else if (this.touchCam?.id === e.pointerId) { this.mx += (e.clientX - this.touchCam.x) * 0.006; this.my += (e.clientY - this.touchCam.y) * 0.004; this.touchCam.x = e.clientX; this.touchCam.y = e.clientY; } } else if (drag) { this.mx += e.movementX * 0.0045; this.my += e.movementY * 0.003; } });
+    const up = (e: PointerEvent) => { drag = false; if (this.touchMove?.id === e.pointerId) { this.touchMove = null; this.tv.x = this.tv.y = 0; } if (this.touchCam?.id === e.pointerId) this.touchCam = null; }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  press(code: string) { this.pressed.add(code); }
+  hit(...c: string[]) { return c.some((k) => this.pressed.has(k)); }
+  poll() { const k = (a: string, b: string) => (this.keys.has(a) || this.keys.has(b) ? 1 : 0); this.x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + this.tv.x; this.y = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') - this.tv.y; this.camX = this.mx + (k('KeyE', 'KeyE') - k('KeyQ', 'KeyQ')) * 0.035; this.camY = this.my; this.mx = this.my = 0;
+    const g = navigator.getGamepads?.().find((p) => p?.connected); if (g) { const dz = (a: number) => (Math.abs(a) < 0.16 ? 0 : a); this.x += dz(g.axes[0] ?? 0); this.y -= dz(g.axes[1] ?? 0); this.camX += dz(g.axes[2] ?? 0) * 0.045; this.camY += dz(g.axes[3] ?? 0) * 0.03; g.buttons.forEach((b, i) => { if (b.pressed && !this.pad[i]) { if (i === 0) { this.pressed.add('Space'); this.padA = true; } if (i === 12 || i === 14) this.padMove = -1; if (i === 13 || i === 15) this.padMove = 1; if (i === 9 || (i === 1 && document.querySelector('.panel:not([hidden])'))) this.pressed.add('Escape'); this.onAny(); } this.pad[i] = b.pressed; }); }
+    const l = Math.hypot(this.x, this.y); if (l > 1) { this.x /= l; this.y /= l; } }
+  end() { this.pressed.clear(); this.padA = false; this.padMove = 0; }
+}

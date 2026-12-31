@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="A nature documentary about a dung beetle who took “think bigger” literally." />
+<title>Dung Beetle: Origins</title>
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Dung Beetle: Origins" />
+<meta property="og:description" content="A nature documentary about a dung beetle who took “think bigger” literally." />
+<meta property="og:url" content="https://toastydoc.github.io/dung-beetle-origins/" />
+<meta property="og:image" content="https://toastydoc.github.io/dung-beetle-origins/cover.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='13' r='11' fill='%236b3f1f'/%3E%3Cellipse cx='8' cy='23' rx='7' ry='6' fill='%231d2b34'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div id="cover" hidden><small></small><b></b><p></p></div>
+<script>try{var l=JSON.parse(sessionStorage.getItem("gary.go")||"null");if(l){var c=document.getElementById("cover");c.children[0].textContent=l.cover[0];c.children[1].textContent=l.cover[1];c.children[2].textContent=l.cover[2];c.hidden=false}}catch(e){}</script>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="bars" aria-hidden="true"><i></i><i></i></div>
+<div id="hud" hidden>
+  <div id="size"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /><circle id="ring" cx="32" cy="32" r="28" pathLength="100" /></svg><div><b id="diam">2.0 cm</b><span id="count">Nothing yet</span><em id="tag"></em></div></div>
+  <div id="powers"></div>
+  <div id="card" aria-live="off"><small id="card-k"></small><b id="card-n"></b><p id="card-d"></p></div>
+  <div id="combo"></div>
+  <div id="hint"></div>
+  <div id="quest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 21 12 16.5 4 21Z" /></svg><span></span></div>
+  <div id="clock" role="timer" hidden></div>
+  <button id="pausebtn" aria-label="Pause">II</button>
+  <button id="dashbtn" hidden>Dash</button>
+</div>
+<div id="sub" aria-live="polite"></div>
+<figure id="lens"><div id="lensview"></div><figcaption>Gary <span>actual size: 1.1 cm</span></figcaption></figure>
+<div id="tiercard"><small></small><b></b></div>
+<section id="title" class="screen">
+  <div class="lockup"><h1>Dung Beetle<span>Origins</span></h1><p>He heard one podcast. It said “think bigger”.</p>
+  <button id="play" disabled>Loading</button>
+  <nav id="modes" hidden><button class="quiet" data-open="timed">Three minutes</button><button class="quiet" data-open="endless">Endless</button><button class="quiet" data-open="log">The log</button><button class="quiet" data-open="records">Records</button></nav></div>
+</section>
+<section id="pause" class="screen panel" hidden>
+  <div class="menu"><h2>Paused</h2>
+  <nav><button id="resume">Resume</button><button class="quiet" data-open="log">The log</button><button id="restart" class="quiet">Start over</button><button class="quiet" data-home>Main menu</button></nav>
+  <label>Quality<select id="q"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+  <label>Volume<input id="v-master" type="range" min="0" max="1" step="0.05" /></label>
+  <label>Music<input id="v-music" type="range" min="0" max="1" step="0.05" /></label>
+  <label>Effects<input id="v-sfx" type="range" min="0" max="1" step="0.05" /></label>
+  <label>Subtitle size<select id="subsize"><option value="0.85">Small</option><option value="1">Medium</option><option value="1.35">Large</option></select></label>
+  <label class="check">Reduced motion<input id="rm" type="checkbox" /></label></div>
+  <div id="stage" aria-hidden="true"><div id="tags"></div><div id="about" hidden><b></b><p></p></div><small id="stage-tip">Drag to turn it. Click anything to look closer.</small></div>
+  <aside id="inside"><h3>In the ball</h3><b id="ball-size"></b><p id="ball-n"></p><select id="layer" aria-label="Which part of the ball"></select><p id="ball-few"></p><div id="contents"></div></aside>
+</section>
+<div id="credits" hidden><div></div></div>
+<section id="report" class="screen panel" hidden>
+  <div><h2 id="rep-t">End of programme</h2><p id="rep-sub"></p><dl id="rep"></dl><nav><button id="again">Start over</button><button class="quiet" data-open="log">The log</button><button class="quiet" data-home>Main menu</button></nav></div>
+</section>
+<section id="timed" class="screen panel" hidden>
+  <div class="wide"><h2>Three minutes</h2><p class="lede">Pick a place. Get as big as you can before they cut to the snooker.</p><div id="starts"></div><nav><button class="quiet" data-close>Back</button></nav></div>
+</section>
+<section id="endless" class="screen panel" hidden>
+  <div><h2>Endless</h2><p class="lede">No clock and no credits. When the universe runs out, there is another one underneath, and each is slightly wrong.</p><p id="run" class="note"></p><nav><button id="go-on">Continue</button><button id="go-new">Begin</button><button class="quiet" data-close>Back</button></nav></div>
+</section>
+<section id="records" class="screen panel" hidden>
+  <div><h2>Records</h2><div id="rec"></div><nav><button data-close>Back</button></nav></div>
+</section>
+<section id="log" class="screen panel" hidden>
+  <div class="book"><header><h2>The log</h2><p id="log-n"></p><button class="quiet" data-close>Back</button></header><div id="tabs" role="tablist"></div><div id="page"><div id="tiles"></div><aside id="spec" aria-live="polite"></aside></div></div>
+</section>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
