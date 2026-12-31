@@ -67,6 +67,13 @@ Pausing takes the ball apart: one of each thing in it, on a line from where it w
 most first, and the menu above it shows one place at a time. Drag to turn it, scroll to zoom, click a piece or a row to bring it forward.
 It is `src/exploded.ts`. The counts are `Game.pieces`, which goes down when something is knocked off, and carries over between endless universes.
 
+## Play counts
+
+The published site counts plays anonymously with [GoatCounter](https://www.goatcounter.com): visits, which places each mode reaches, finished runs and
+roughly how long they took, and errors by browser. No cookies, no ids. Players can switch it off on the pause screen. It is all in `src/stats.ts`, which
+only counts on the host named there, and never for `?test`, `?tier=` or automated browsers. A copy hosted elsewhere sends nothing until `HOST` and `COUNTER`
+are changed. Add `?stats=log` to print what would be sent without sending it. `node tools/stats.mjs` checks all of this against `dist/`.
+
 ## Powerups
 
 One appears ahead of the ball every 11 to 16 seconds, under a beam of light. They are sized to the ball and stack.

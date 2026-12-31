@@ -1,8 +1,8 @@
 import type { Quality } from './render';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-export interface Settings { quality: Quality; master: number; music: number; sfx: number; sub: string; rm: boolean }
+export interface Settings { quality: Quality; master: number; music: number; sfx: number; sub: string; rm: boolean; /** anonymous play counts */ stats: boolean }
 const KEY = 'gary.settings.v1';
-export function loadSettings(): Settings { const d: Settings = { quality: 'high', master: 0.8, music: 0.55, sfx: 0.8, sub: '1', rm: matchMedia('(prefers-reduced-motion: reduce)').matches }; try { return { ...d, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return d; } }
+export function loadSettings(): Settings { const d: Settings = { quality: 'high', master: 0.8, music: 0.55, sfx: 0.8, sub: '1', stats: true, rm: matchMedia('(prefers-reduced-motion: reduce)').matches }; try { return { ...d, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return d; } }
 export const sizeText = (d: number) => (d < 0.1 ? `${(d * 100).toFixed(1)} cm` : d < 1 ? `${Math.round(d * 100)} cm` : d < 100 ? `${d.toFixed(1)} m` : d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(d < 10000 ? 2 : d < 100000 ? 1 : 0)} km`);
 /** Past the Moon the kilometres stop meaning anything. */
 const RULER: [number, string, string][] = [[9e6, 'galaxy', 'galaxies'], [2.6e6, 'sun', 'suns'], [6e5, 'planet', 'planets'], [1.1e5, 'Moon', 'Moons']];
@@ -26,6 +26,6 @@ export class UI {
   quest(text: string | null, angle = 0) { const q = $('quest'); q.classList.toggle('on', !!text); if (!text) return; q.children[1].textContent = text; (q.children[0] as HTMLElement).style.transform = `rotate(${angle.toFixed(3)}rad)`; }
   cine(on: boolean) { document.body.classList.toggle('cine', on); }
   update(dt: number) { if (this.cardT > 0 && (this.cardT -= dt) <= 0) $('card').classList.remove('on'); if (this.comboT > 0 && (this.comboT -= dt) <= 0) $('combo').classList.remove('on'); if (this.hintT > 0 && (this.hintT -= dt) <= 0) this.hint(null); if (this.tierT > 0 && (this.tierT -= dt) <= 0) $('tiercard').classList.remove('on'); }
-  bindSettings(s: Settings, change: (s: Settings) => void) { const q = $<HTMLSelectElement>('q'), ss = $<HTMLSelectElement>('subsize'), rm = $<HTMLInputElement>('rm'); const v = { master: $<HTMLInputElement>('v-master'), music: $<HTMLInputElement>('v-music'), sfx: $<HTMLInputElement>('v-sfx') }; q.value = s.quality; ss.value = s.sub; rm.checked = s.rm; for (const k of ['master', 'music', 'sfx'] as const) v[k].value = String(s[k]);
-    const go = () => { s.quality = q.value as Quality; s.sub = ss.value; s.rm = rm.checked; for (const k of ['master', 'music', 'sfx'] as const) s[k] = +v[k].value; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage may be blocked in an iframe */ } change(s); }; for (const e of [q, ss, rm, v.master, v.music, v.sfx]) e.addEventListener('input', go); change(s); }
+  bindSettings(s: Settings, change: (s: Settings) => void) { const q = $<HTMLSelectElement>('q'), ss = $<HTMLSelectElement>('subsize'), rm = $<HTMLInputElement>('rm'), st = $<HTMLInputElement>('stats'); const v = { master: $<HTMLInputElement>('v-master'), music: $<HTMLInputElement>('v-music'), sfx: $<HTMLInputElement>('v-sfx') }; q.value = s.quality; ss.value = s.sub; rm.checked = s.rm; st.checked = s.stats; for (const k of ['master', 'music', 'sfx'] as const) v[k].value = String(s[k]);
+    const go = () => { s.quality = q.value as Quality; s.sub = ss.value; s.rm = rm.checked; s.stats = st.checked; for (const k of ['master', 'music', 'sfx'] as const) s[k] = +v[k].value; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage may be blocked in an iframe */ } change(s); }; for (const e of [q, ss, rm, st, v.master, v.music, v.sfx]) e.addEventListener('input', go); change(s); }
 }

@@ -45,7 +45,9 @@
   <label>Music<input id="v-music" type="range" min="0" max="1" step="0.05" /></label>
   <label>Effects<input id="v-sfx" type="range" min="0" max="1" step="0.05" /></label>
   <label>Subtitle size<select id="subsize"><option value="0.85">Small</option><option value="1">Medium</option><option value="1.35">Large</option></select></label>
-  <label class="check">Reduced motion<input id="rm" type="checkbox" /></label></div>
+  <label class="check">Reduced motion<input id="rm" type="checkbox" /></label>
+  <label class="check">Share anonymous play counts<input id="stats" type="checkbox" aria-describedby="stats-n" /></label>
+  <small id="stats-n">Which places players reach, and any errors. No cookies, no names.</small></div>
   <div id="stage" aria-hidden="true"><div id="tags"></div><div id="about" hidden><b></b><p></p></div><small id="stage-tip">Drag to turn it. Click anything to look closer.</small></div>
   <aside id="inside"><h3>In the ball</h3><b id="ball-size"></b><p id="ball-n"></p><select id="layer" aria-label="Which part of the ball"></select><p id="ball-few"></p><div id="contents"></div></aside>
 </section>

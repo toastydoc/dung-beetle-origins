@@ -153,6 +153,10 @@ EB Garamond and Figtree, bundled through Fontsource.
 
 The full license texts for the fonts and libraries are in `public/THIRD-PARTY-LICENSES.txt`, which ships with the game.
 
+## Play counts
+
+The published site loads GoatCounter's `count.js` (ISC) from gc.zgo.at. It is not part of the build.
+
 ## Code libraries
 
 three.js (MIT), Rapier (Apache 2.0), postprocessing (Zlib), n8ao (CC0), meshoptimizer (MIT, bundled with three.js), Vite (MIT), three-subdivide (MIT, build tool only).
